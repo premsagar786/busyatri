@@ -14,12 +14,12 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://busyatri.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://busyatri-mu.vercel.app"
       }
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://busyatri.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://busyatri-mu.vercel.app"
       }
     }
   },

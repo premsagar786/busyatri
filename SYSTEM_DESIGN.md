@@ -254,8 +254,8 @@ Prerequisite: **first account to ever sign in becomes admin** (single-admin cons
 |---|---|---|
 | **Postgres DB** | `DATABASE_URL` + `pg` Pool + Drizzle; `drizzle-kit push` | **Managed Postgres** (Supabase / Neon / RDS / self-hosted) — only `DATABASE_URL` changes |
 | **Auth + sessions** | Clerk (`@clerk/expo` + `@clerk/express`, proxy `/api/__clerk` via `clerkProxyMiddleware`) | **Clerk Cloud (SaaS)** — keys via `CLERK_PUBLISHABLE_KEY` / `EXPO_PUBLIC_CLERK_*` |
-| **API server** | Express, `cors`, `pino`, esbuild bundle | **Any Node host** (VPS, Render, Railway, Fly.io); locally `localhost:5000` |
-| **Web + mobile bundle** | Expo static export (`scripts/build.js` → `static-build/`) served by `server/serve.js` (plain Node `http`, no deps) | **Any static host** (Vercel, Netlify, Nginx) + `node server/serve.js`; locally Metro/Expo dev server |
+| **API server** | Express, `cors`, `pino`, esbuild bundle | **Vercel serverless functions** (`api/index.js` → `artifacts/api-server/dist/vercel.cjs`); locally `localhost:5000` |
+| **Web + mobile bundle** | Expo static export (`expo export --platform web`, output `web-build/`) | **Vercel static hosting** (`https://busyatri-mu.vercel.app`); local dev uses Metro/Expo dev server |
 | **Maps tiles** | OSM raster over HTTPS | **OpenStreetMap public tile servers** (third-party, keyless) |
 | **Notifications (push/SMS/email)** | **None implemented** — no `expo-notifications`, no FCM/APNs, no `expo-server-sdk`, no email/SMS lib; in-app only via polling + driver-note cards + `notice` text | — (add per §10 if needed) |
 | **Realtime channel** | **Polling only** (TanStack Query intervals) | Same API server; no WS/SSE infra |
@@ -329,11 +329,16 @@ Common gotchas:
 
 ## 9. Deployment
 
-* **API** (any Node host — Render, Railway, Fly.io, VPS):
+* **Vercel (API + web on one domain)**:
+  `vercel.json` builds the API serverless bundle (`pnpm --filter @workspace/api-server run build:vercel`)
+  and the Expo web export (`pnpm --filter @workspace/campus-bus-tracker run build:web`), serving
+  the web app at `/` and the Express API at `/api/*`. Set `DATABASE_URL`,
+  `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, and `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` in Vercel.
+* **API elsewhere** (VPS / Railway / Fly.io):
   `pnpm --filter @workspace/api-server run build` → `node artifacts/api-server/dist/index.mjs`
   with `DATABASE_URL, CLERK_*, PORT, NODE_ENV=production` behind HTTPS; point app's
   `custom-fetch.ts` base URL at it.
-* **Web frontend** (Vercel, Netlify, Nginx):
+* **Web frontend static host** (Netlify, Nginx):
   `pnpm --filter @workspace/campus-bus-tracker run build` → deploy `static-build/` +
   run `node server/serve.js` with `PORT + BASE_PATH` (or any static host; keep sub-path
   routing consistent with API CORS).

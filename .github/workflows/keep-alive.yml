@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Ping API readiness (hits the database)
         run: |
-          curl -fsS --max-time 120 https://busyatri.onrender.com/api/readyz
+          curl -fsS --max-time 120 https://busyatri-mu.vercel.app/api/readyz
       - name: Ping web app
         run: |
-          curl -fsS --max-time 120 -o /dev/null https://busyatri-web.onrender.com/
+          curl -fsS --max-time 120 -o /dev/null https://busyatri-mu.vercel.app/

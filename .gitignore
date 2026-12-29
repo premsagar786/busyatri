@@ -46,6 +46,8 @@ testem.log
 
 # local build outputs
 static-build/
+.vercel/
+web-build/
 
 # local-only assistant transcripts
 .conversation/
